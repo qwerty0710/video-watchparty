@@ -1,0 +1,39 @@
+
+Running 1 test using 1 worker
+
+(node:21380) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 [chromium] › tests\e2e\content-end.spec.ts:4:1 › content end keeps the host lease, guest chat, and next-title controls active (22.1s)
+
+
+  1) [chromium] › tests\e2e\content-end.spec.ts:4:1 › content end keeps the host lease, guest chat, and next-title controls active 
+
+    Error: expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 5
+    Received:    0
+
+    Call Log:
+    - Timeout 15000ms exceeded while waiting on the predicate
+
+      30 |   await expect(page.getByRole("button",{name:"Play for everyone"})).toBeVisible({timeout:10000});
+      31 |   finished=true;
+    > 32 |   await expect.poll(()=>renewals,{timeout:15000,intervals:[500]}).toBeGreaterThanOrEqual(5);
+         |                                                                   ^
+      33 |   await expect(page.getByText("This device is no longer active",{exact:true})).toHaveCount(0);
+      34 |   await guest.getByLabel("Chat message").fill("Chat survives content ending");
+      35 |   await guest.getByRole("button",{name:"Send message"}).click();
+        at C:\Users\Adithya\OneDrive\Desktop\JioHotstar-2\tests\e2e\content-end.spec.ts:32:67
+
+    Error Context: test-results\content-end-content-end-ke-dbc33--next-title-controls-active-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\content-end-content-end-ke-dbc33--next-title-controls-active-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\content-end-content-end-ke-dbc33--next-title-controls-active-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests\e2e\content-end.spec.ts:4:1 › content end keeps the host lease, guest chat, and next-title controls active 

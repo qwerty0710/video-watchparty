@@ -1,0 +1,9 @@
+{
+  "Origin": "http://localhost:8080",
+  "Readiness": "ready",
+  "Source": "ClickHouse",
+  "Sandbox": true,
+  "CanonicalIntervals": 0,
+  "IntervalLimit": 100000,
+  "PendingAnalytics": 0
+}

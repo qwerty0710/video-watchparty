@@ -1,0 +1,12 @@
+.git
+.tools
+.superpowers
+.env
+.env.*
+!.env.example
+**/node_modules
+**/dist
+**/playwright-report
+**/test-results
+artifacts
+media/generated

@@ -1,3 +1,39 @@
+# Go implementation work order
+
+The owner approved the Go implementation after the earlier TypeScript work order. The active architecture is three services, one instance of each, on Docker Compose. The original acceptance requirements below remain mandatory; its Node backend paths and commands are a historical planning record, superseded by this crosswalk and the [current runbook](19-local-setup-and-runbook.md).
+
+| Responsibility | Active implementation |
+|---|---|
+| Public HTTP, WebSocket, protected media and SPA | `cmd/gateway`, `internal/gateway`; chi, coder/websocket |
+| Identity, room/device/host authority, universal measurement and shared quota | `cmd/core`, `internal/core`; internal protobuf/gRPC |
+| Schema and explicit SQL | `internal/db`, `migrations`, sqlc, pgx, Goose |
+| Durable publication/delivery, analytics and deletion | `cmd/worker`, `internal/worker`; franz-go, SMTP, clickhouse-go |
+| Browser | `apps/web`; React/TypeScript, Shaka, Vite |
+| Local runtime/media | root `compose.yaml`, `Dockerfile`, `infra/media/generate.sh` |
+| Verification/faults | `scripts/check.ps1`, `scripts/fault.ps1`, Go tests, Playwright, `tests/load` |
+
+## Execution and acceptance
+
+1. Preserve the original documentation, contracts and user changes. Resolve concrete Go/library/module choices in [document28](28-framework-decisions-and-module-design.md).
+2. Create real schema constraints and transaction tests before authority code. PostgreSQL owns roster, device/host epochs and account-wide rolling quota. Redis is transient only.
+3. Implement email verification/invitations with encrypted short-lived notification payloads. Persist the full authorization roster in the domain transaction; delivery cannot admit a guest.
+4. Implement 24h expiry, the100-person cap, conditional unused-room cleanup, and the seven-day creation guard. Test races and boundary timestamps.
+5. Implement fenced host/device transfer, full authority snapshots, readiness-induced pauses, seek and late joins. Sequence and authorityVersion are independent.
+6. Generate synthetic 120s/180s VOD and timestamped live HLS with2s segments/120s DVR. Gateway authorizes manifest/segment access; decode actual media in browser tests.
+7. Use immutable all-viewer playback segments and validated intervals. Premium watch time is measured with zero sponsored debit. Sponsored reservations serialize on the account and cover simultaneous rooms.
+8. Implement chat, reactions and the quiet purchase banner. Expiry filters deny history before physical cleanup.
+9. Publish transactional outbox events through Kafka at least once. Per-sink PostgreSQL receipts dedupe retries; ClickHouse uses replacement semantics and `FINAL`. SMTP retry has a documented acknowledgement/commit duplicate window.
+10. Provide sandbox-only operator state, named deterministic fixtures, explicit clock advance, faults and operational/business dashboards. Keep identities, chat and secrets out of diagnostics.
+11. Verify Go tests and race detection, real dependency integration, frontend checks, Playwright media flows and measured load. A skip is not a pass. Preserve sanitized evidence and list gaps in [status](22-handoff-status-and-verification.md).
+12. Rehearse [the interviewer script](21-interviewer-demo-script.md) only after its prerequisites pass. No production scale/failover claim comes from the single-instance setup.
+
+Docker installation and real container launch were not available at implementation start. Do not install Docker, reset volumes or deploy without the applicable owner authorization. Commands and prerequisites live in the runbook.
+
+---
+
+## Historical TypeScript work order (superseded paths and tool commands)
+
+The following record preserves detailed milestone acceptance criteria and the earlier planning history. Read its product/invariant tests as acceptance requirements; use the active Go paths and commands above.
 # Watch Party Implementation Plan
 
 > **For agentic workers:** Use `superpowers:executing-plans` to implement this plan task by task. Use subagents only when the user or applicable instructions authorize them. Steps use checkbox syntax for tracking. Read the linked specification before coding.
@@ -8,6 +44,8 @@
 
 **Tech Stack:** Node 24, TypeScript, npm workspaces, React/Vite, Fastify, `pg`, `redis`, Zod, HLS.js, Vitest, fast-check, Playwright, Docker Compose, Mailpit, FFmpeg, k6. Resolve compatible current package versions during scaffold, commit a lockfile when authorized, and record exact versions; no guessed version pins in this handoff.
 
+**Final library choices:** [document26](26-technology-stack-and-frameworks.md) selects React19/Vite/React Router/TanStack Query, Tailwind/shadcn UI, Recharts, Fastify5 with cookie/CSRF/header/static/WebSocket plugins, Zod4/type provider, PostgreSQL17 through pg with node-pg-migrate, Redis7.4, Nodemailer, Pino/prom-client/OpenTelemetry, tsx and ESLint. Prometheus/Grafana are an optional local metrics profile. Preserve the existing raw JSON WebSocket protocol and PostgreSQL outbox; do not introduce an ORM, alternate identity platform or independent job queue.
+
 **Spec:** [Scope](02-confirmed-scope-and-glossary.md), [requirements](04-functional-requirements.md), [NFRs](05-non-functional-requirements.md), [contracts](10-http-websocket-and-error-contracts.md), [quota](12-rolling-quota-and-concurrency.md), [tests](17-test-catalog-and-traceability.md).
 
 ## Global constraints
@@ -17,6 +55,8 @@
 - One device/account/party; account may watch multiple parties simultaneously.
 - Non-Premium allowance 86,400,000ms in rolling 2,592,000,000ms; concurrent consumption adds.
 - Server-authorized host control, explicit takeover, fenced epoch; pause on authority loss.
+- Independent authorityVersion and all-viewer party.authority refresh on host renewal; readiness/intent atomically pauses before renewal; READY alone never resumes.
+- Universal validated viewing intervals for Premium and sponsored sessions; immutable title/revision/class segments; only sponsored intervals debit quota.
 - Mandatory chat, emoji reactions, quiet banner, 30d identifiable analytics retention, chat deletion at expiry.
 - No paid providers, real users, external email, copyrighted platform media, production deployment, or fabricated scale results.
 - Use `npm.cmd` on Windows. Docker installation is a prerequisite, not an automatically authorized host modification.
@@ -113,6 +153,10 @@ CREATE UNIQUE INDEX invitations_party_email ON invitations(party_id, email_key);
 
 **Acceptance:** invalid state rejected by DB, reset repeatable with new demoRunId. Review checkpoint: schema matches lifecycle/quota needs.
 
+Include playback_sessions and the review-corrected usage_intervals schema from document09. Prove immutability/content FK checks, Premium zero-charge constraints and session/ordinal uniqueness before report endpoints. Record authorityVersion, lastHostMediaSequence/readiness and immutable reservation content identity in initial migrations; no migration of nonexistent app data is needed.
+
+Also enforce one open playback segment per party/account with a partial unique index. Session-open is serialized read-or-create and different request keys return the same current segment. Test TC-OBS-006 and non-overlapping close/open cutovers before accepting interval routes; per-session dedupe alone is insufficient.
+
 ### Task 3 — Identity and private invitations
 
 **Files:** `apps/api/src/identity/{routes.ts,service.ts,repository.ts,email.ts}`; `apps/api/src/parties/invitations.ts`; `packages/contracts/src/{http.ts,schemas.ts}`; `apps/web/src/features/auth/AuthPage.tsx`; `apps/web/src/features/party/InvitePage.tsx`; `tests/integration/identity.test.ts`, `invitations.test.ts`; `tests/e2e/invitation.spec.ts`.
@@ -163,29 +207,36 @@ expect((await h.inspect.rows('creator_guards', { account_id: h.clients.hostA.acc
 **Consumes:** admission, clocks, DB, Redis. **Produces:** device transfer/renewal, authenticated sockets, canonical snapshots, ordered commands, current host epoch.
 
 - [ ] Add TC-DEV-002–005/TC-HOST-001–004/TC-PLAY-003 before implementation.
+- [ ] Add TC-HOST-005/006 and TC-PLAY-007/008: 60s unchanged-command renewal, lost buffering PAUSE with successful renewals, reordered same-sequence authority versions, stale pre-seek host report.
 - [ ] Validate Origin and first-frame device proof; renew host lease <=5s with fenced epoch; publish only committed snapshots.
 - [ ] Compute timeline anchors and cutoff on authority lapse; transfer stays paused, explicit PLAY resumes.
+- [ ] Persist independent authorityVersion and monotone HostMediaReport; renewals commit readiness/intent PAUSED before deadline extension, then publish complete party.authority to every current viewer. Reject stale report/version/observedSequence; unchanged command sequence must not suppress guest freshness. READY alone cannot resume.
 - [ ] Implement snapshot recovery after Redis/backend interruption; ignore old epochs/revisions; bounded frame/pending queue limits.
 - [ ] Run `npm.cmd run test:unit -- tests/unit/timeline.test.ts` and `npm.cmd run test:integration -- tests/integration/devices.test.ts tests/integration/host-authority.test.ts`.
 
 Timeline unit vector: PLAYING at position 10,000ms, elapsed 2,000ms, rate1 →12,000ms; PAUSED same elapsed →10,000ms. Clamp at duration and authority deadline.
 
-**Acceptance:** simultaneous transfer has one winner; old host commands never mutate snapshot; different rooms remain independently usable by same account.
+**Acceptance:** simultaneous transfer has one winner; old host commands never mutate snapshot; different rooms remain independently usable. Healthy Premium/sponsored viewers do not falsely pause across repeated leases; dropped buffering PAUSE is repaired by next renewal or last deadline. Pre-seek reports cannot overwrite a newer anchor.
 
 ### Task 6 — Browser VOD and synchronization
 
 **Files:** `apps/web/src/features/player/{Player.tsx,sync.ts,clock.ts,usePlaybackGate.ts}`; `apps/web/src/{api.ts,socket.ts}`; `scripts/media.ts`; `apps/api/src/playback/catalog.ts`; `tests/e2e/vod.spec.ts`, `host-transfer.spec.ts`; `tests/unit/sync.test.ts`.
+
+Also create `apps/api/src/playback/measurement.ts`, `apps/web/src/features/player/measurement.ts` and `tests/integration/playback-measurement.test.ts`. Implement server-bound session creation and common interval ingestion from document10, initially exercising the Premium path; Task8 supplies the sponsored budget branch. Preserve the same interface/dedupe path, not separate Premium analytics and sponsored accounting producers.
 
 **Consumes:** snapshot/socket contract and sample media. **Produces:** actual HTML video playback, host controls, guest sync/readiness UI, local media preparation.
 
 - [ ] Generate synthetic clip(s), record FFmpeg version/hash, configure same-origin media proxy/MIME behavior.
 - [ ] Write browser tests for play/pause/seek, late load, autoplay denial, buffering, host transfer and content end.
 - [ ] Implement clock midpoint estimate, readiness gate, drift thresholds, guest-control restrictions, visible pause/error reasons.
+- [ ] Consume party.authority using epoch/authorityVersion independently of timeline sequence. Send latest host readiness/intent and observedSequence on every renewal; explicit PLAY names latest ready mediaSequence. Report immutable-session Premium intervals and reject pre-seek anchors; moving the media position does not charge skipped time.
 - [ ] Run `npm.cmd run test:unit -- tests/unit/sync.test.ts` then `npm.cmd run test:e2e -- tests/e2e/vod.spec.ts tests/e2e/host-transfer.spec.ts`.
 
 Browser assertion: poll host/guest `video.currentTime` after readiness until absolute drift <=2s; assert completion within 5s. If autoplay denied, assert visible start button and no falsely counted playback.
 
-**Acceptance:** TC-PLAY-001–006 pass with actual decoding; no guest-independent timeline. Quota gate initially uses test adapter only and must be replaced in Task 8 before final demo.
+**Acceptance:** Premium media variants of TC-PLAY-001–008 demonstrate actual decoding and no guest-independent timeline. Premium duration is durably measured with zero sponsored debit. Sponsored and debit-specific assertions complete only after Task8 provides real reservations; do not mark whole mixed-entitlement cases passed or ship an allow-all temporary gate.
+
+Cross-milestone acceptance: Task5 verifies renewal/fencing contracts and Task6 verifies Premium media/measurement paths. Mixed sponsored/Premium browser assertions in TC-HOST-005 and TC-PLAY-008 complete only after Task8; do not mark those complete from Premium-only runs. Task8 reruns VOD/host-transfer tests alongside quota tests using both entitlement classes.
 
 ### Task 7 — Live HLS and DVR behavior
 
@@ -206,10 +257,13 @@ Browser assertion: poll host/guest `video.currentTime` after readiness until abs
 
 **Consumes:** account identity, device epoch, current authority, migrations. **Produces:** reserve/settle/balance routes, signed bounded permit, safe usage reports and cross-party quota notifications.
 
-- [ ] Write exact rolling-overlap vectors and TC-Q-001–009 plus randomized invariant tests.
+Task8 extends Task6's common `measurement.ts` ingestion with sponsored settlement inside its account transaction. Contract types HostMediaReport, PlaybackSession, PlaybackIntervalInput and Permit come from document10. Bind every permit to server-derived playbackSessionId/contentId/revision/class; use one canonical interval service for `/playback-sessions/:id/intervals` and the permit adapter. Ordinal is per session interval, not reset for each permit; normalize batches to consecutive ordinals and compare canonical interval content across adapters.
+
+- [ ] Write exact rolling-overlap vectors and TC-Q-001–010 plus randomized invariant tests. Add TC-OBS-002–006 for mixed/Premium durations, delayed title-A settlement, sponsored-to-Premium cutover and duplicate session creation.
 - [ ] Implement per-account row lock, request dedupe, disjoint reservation, non-overlap chained permit windows, partial settlement and safe uncertain expiry.
-- [ ] Replace temporary browser quota adapter with real permits; stop on deadline independently of pushed exhaustion event.
+- [ ] Connect sponsored browser playback to real permits and the same universal interval reporter; stop on deadline independently of pushed exhaustion event. Premium reports remain zero-charge.
 - [ ] Add client buffered/paused accounting, correct device fencing, Premium upgrade/downgrade behavior.
+- [ ] Close immutable content/class/device segment at server cutover. Accept late original reports only before cutoff, retain original contentId/class, and dedupe common/permit-adapter retries into one interval/event/debit.
 - [ ] Run `npm.cmd run test:unit -- tests/unit/quota-window.test.ts tests/unit/quota-properties.test.ts`, `npm.cmd run test:integration -- tests/integration/quota-races.test.ts`, and `npm.cmd run test:e2e -- tests/e2e/quota.spec.ts`.
 
 ```ts
@@ -229,6 +283,7 @@ Race acceptance: with 3,000ms available, concurrent awarded sum <=3,000ms and se
 - [ ] Add TC-SOC-001–004/TC-CONV-001 with XSS, flood, dedupe, room isolation and expiry.
 - [ ] Persist chat before ack/broadcast; fixed emoji allowlist/rates; render escaped text and clear rate-limit UI.
 - [ ] Quiet banner; simulated idempotent purchase increments entitlement version; no actual checkout credentials.
+- [ ] Purchase/entitlement change closes the current sponsored measurement segment at server cutover and opens Premium classification; verify 30s sponsored +30s Premium yields 60s watch time and 30s debit (TC-OBS-005).
 - [ ] Run `npm.cmd run test:integration -- tests/integration/social.test.ts tests/integration/conversion.test.ts` and `npm.cmd run test:e2e -- tests/e2e/social.spec.ts`.
 
 **Acceptance:** exhausted guest chats; purchase restores future Premium playback; no cross-room message or real payment.
@@ -241,6 +296,7 @@ Race acceptance: with 3,000ms available, concurrent awarded sum <=3,000ms and se
 
 - [ ] Add TC-OBS-001/TC-RET-001/002 with duplicate replay and stopped workers.
 - [ ] Enforce event schemas/allowlist; outbox batch claims and retry; no chat/raw identity payload.
+- [ ] Derive watch time/group overlap from all common validated intervals, including Premium host/guest. Persist immutable content/revision/class in event envelope; process interval corrections by original interval ID/version rather than adding a second viewing period. Run TC-OBS-002–005 after consumer startup as well as common-adapter TC-Q-010.
 - [ ] Expiry enforcement remains in request/lease gates; workers only materialize terminal state/delete eligible records.
 - [ ] Implement 30d retention and no expired linkage resurrection; publish deletion/lag counters.
 - [ ] Run `npm.cmd run test:integration -- tests/integration/outbox.test.ts tests/integration/retention.test.ts`.
@@ -255,6 +311,7 @@ Race acceptance: with 3,000ms available, concurrent awarded sum <=3,000ms and se
 
 - [ ] Add TC-DEMO-001/TC-FAIL-001–003 and remote/unauthorized operator rejection.
 - [ ] Implement operator-key + loopback + demo-mode gating, visible SANDBOX/run ID, scenario timelines and invariant inspector.
+- [ ] Expose authorityVersion/readiness/guest-accepted deadline, universal session title/class and zero-charge Premium intervals. Add lost immediate PAUSE with successful renewals, delayed old-title report, and reorder-authority-version failpoints from document20.
 - [ ] Implement forward-only domain clock; advancing time revokes active demo permits/leases before resuming. Real transport/media time remains separate.
 - [ ] Real dependency stop/start remains explicit Compose operation; UI module failpoints clearly labeled simulations.
 - [ ] Run operator E2E, load smoke, and dependency-failure tests; store actual reports.

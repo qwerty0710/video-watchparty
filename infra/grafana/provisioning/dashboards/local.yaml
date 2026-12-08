@@ -1,0 +1,9 @@
+apiVersion: 1
+providers:
+  - name: Watch Party
+    orgId: 1
+    folder: Watch Party
+    type: file
+    disableDeletion: true
+    options:
+      path: /var/lib/grafana/dashboards

@@ -28,6 +28,10 @@ The audit used Superpowers review/design guidance and the visible discussion. Fi
 | A-22 | High | Guest join versus unused cancellation could release used cooldown | Transactional lock ordering and loser rejection; TC-PAR-007 |
 | A-23 | Medium | Demo time acceleration can corrupt playback/lease timers | Separate monotonic lease/media time and adjustable domain clock; TC-DEMO-001 |
 | A-24 | High | Refund on socket close permits late old-device usage | Fenced session + safe reservation expiry before reclaim; TC-Q-005 |
+| A-25 | High | Host renewals had no specified freshness path to guests; unchanged command sequence could cause five-second false pause | Independent authorityVersion + room-wide party.authority; TC-HOST-005/TC-PLAY-007 |
+| A-26 | Medium | Lost buffering PAUSE was incorrectly bounded by lease expiry while a healthy socket kept renewing | Latest readiness/intent repeated in every renewal, atomic pause, explicit resume; TC-HOST-006 |
+| A-27 | Medium | Quota-only interval producer omitted Premium host/guest watch time and actual group overlap | Universal validated measurement, sponsored-only charge; TC-OBS-002/003, TC-Q-010 |
+| A-28 | Medium | Reservation revision lacked durable original title binding after content switch | Immutable playback-session and reservation contentId/class; late report clipped at cutover; TC-OBS-004/005 |
 
 ## Rejected/superseded approaches
 

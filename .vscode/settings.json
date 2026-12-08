@@ -1,0 +1,31 @@
+{
+  "go.goroot": "${workspaceFolder}/.tools/go",
+  "go.gopath": "${env:USERPROFILE}/go",
+  "go.alternateTools": {
+    "go": "${workspaceFolder}/.tools/go/bin/go.exe"
+  },
+  "go.toolsEnvVars": {
+    "GOROOT": "${workspaceFolder}/.tools/go",
+    "GOPATH": "${env:USERPROFILE}/go",
+    "GOBIN": "${env:USERPROFILE}/go/bin",
+    "GOTOOLCHAIN": "auto",
+    "GOPROXY": "https://proxy.golang.org,direct",
+    "PATH": "${workspaceFolder}/.tools/go/bin;${env:USERPROFILE}/go/bin;${env:PATH}"
+  },
+  "terminal.integrated.env.windows": {
+    "GOROOT": "${workspaceFolder}/.tools/go",
+    "GOPATH": "${env:USERPROFILE}/go",
+    "GOBIN": "${env:USERPROFILE}/go/bin",
+    "GOTOOLCHAIN": "auto",
+    "GOPROXY": "https://proxy.golang.org,direct",
+    "PATH": "${workspaceFolder}/.tools/go/bin;${env:USERPROFILE}/go/bin;${env:PATH}"
+  },
+  "tooltitude.env": {
+    "GOROOT": "${workspaceFolder}/.tools/go",
+    "GOPATH": "${env:USERPROFILE}/go",
+    "GOBIN": "${env:USERPROFILE}/go/bin",
+    "GOTOOLCHAIN": "auto",
+    "GOPROXY": "https://proxy.golang.org,direct",
+    "PATH": "${workspaceFolder}/.tools/go/bin;${env:USERPROFILE}/go/bin;${env:PATH}"
+  }
+}

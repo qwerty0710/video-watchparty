@@ -48,6 +48,8 @@ Every requirement is normative unless explicitly marked a recommendation. Test r
 | FR-HOST-002 | Silent host loss invalidates authority <=5s after last renewal in demo; guests pause at authority deadline even if no disconnect event arrives. | TC-HOST-002 |
 | FR-HOST-003 | Creator takeover increments epoch and pauses timeline; old device commands rejected; resume requires current host command. | TC-HOST-003 |
 | FR-HOST-004 | Premium loss pauses sponsorship. Restore entitlement and host lease before play; retain original room expiry. | TC-HOST-004 |
+| FR-HOST-005 | Each valid host renewal publishes party.authority with independent authorityVersion and complete current state/deadline to every current viewer; same-sequence renewals keep healthy Premium and sponsored guests playing. | TC-HOST-005, TC-PLAY-007 |
+| FR-HOST-006 | Host renewals repeat latest monotone readiness/intent. BUFFERING/LOADING/ERROR or PAUSED intent atomically pauses before renewal; READY does not auto-resume. Lost immediate PAUSE is repaired by renewal, or lease expiry if renewals also fail. | TC-HOST-006 |
 | FR-PLAY-001 | Host play/pause/seek/content changes update canonical state; guests cannot override it. | TC-PLAY-001 |
 | FR-PLAY-002 | Late join receives content revision, epoch, sequence, anchor and current target position; autoplay-denied guest sees action. | TC-PLAY-002 |
 | FR-PLAY-003 | Reject stale epochs/sequences; gap/reconnect resolves by snapshot, not unbounded replay. | TC-PLAY-003 |
@@ -81,6 +83,8 @@ Every requirement is normative unless explicitly marked a recommendation. Test r
 | FR-SOC-004 | Chat history visible only to admitted members while active; expired rooms expose none and delete content promptly. | TC-SOC-004 |
 | FR-CONV-001 | Non-Premium guest sees quiet top banner; purchase simulation emits labeled sandbox event and entitlement update. No real charge. | TC-CONV-001 |
 | FR-OBS-001 | Durable core lifecycle/usage/conversion events deduped into analytics; analytics outage cannot block ongoing playback. | TC-OBS-001 |
+| FR-OBS-002 | Every viewer, including Premium host/guest, generates validated duration and title/group-overlap metrics; Premium debits zero quota. Single canonical open segment per party/account and common ingestion prevent duplicate measurement across request keys/adapters. | TC-OBS-002, TC-OBS-003, TC-OBS-006, TC-Q-010 |
+| FR-OBS-003 | Session/reservation title, revision and billing class are immutable. Late pre-cutover reports retain original attribution; title/entitlement/device change opens a new segment, preventing overlap or reassignment to current title/class. | TC-OBS-004, TC-OBS-005 |
 | FR-RET-001 | Identifiable analytics/event records erased <=30d after collection; intervals removed once outside quota window; logs/caches included. | TC-RET-001 |
 | FR-RET-002 | Room chat unreadable at expiration; deletion worker retries; no long-lived chat-content backups in demo. | TC-RET-002 |
 | FR-DEMO-001 | Deterministic sandbox seeds, reset, domain clock, fault controls and visible authoritative state. Loopback-only. | TC-DEMO-001 |
@@ -95,12 +99,13 @@ The rows above give per-rule success/failure acceptance and test IDs. This table
 | FR-INV-001–005 | Creator Premium; claimant matching verified email | Party roster + claim transaction; private notification delivery | create, redeem, reissue; invite queued/delivered | 2–4 |
 | FR-PAR-001–009 | Creator mutation or admitted guest; room active for nonterminal actions | Creator guard + locked party | create/get/cancel/end/admissions; party used/ended/expired | 2–4, 10 |
 | FR-DEV-001–005 | Verified member; expected device epoch | Party/account device lease + connection generation | admissions/transfer/leave/lease renew; device replaced | 4–5 |
-| FR-HOST-001–004 | Creator Premium, current lease | Host epoch, entitlement, canonical snapshot | playback command, host unavailable/transferred | 5–6 |
+| FR-HOST-001–006 | Creator Premium, current lease and latest media report | Host epoch, authorityVersion, readiness, entitlement, canonical snapshot | lease renew/host.media/party.authority, playback command, host unavailable/transferred | 5–6 |
 | FR-PLAY-001–008 | Media-ready member, valid authority and quota | Timeline anchor/revision; common live timestamps | snapshots/controls; media-ready player reports | 5–7 |
 | FR-Q-001–009 | Non-Premium playback session; valid device/host/room | Account lock, interval ledger, reservations | quota/permits/settle; quota updated/exhausted | 2, 8 |
 | FR-SOC-001–004 | Current admitted device; active room | Chat persistence/dedupe, rate limiter | chat history/send; reaction batch | 9–10 |
 | FR-CONV-001 | Non-Premium guest, sandbox purchase only | Entitlement version, demo purchase record | banner events, demo purchase | 9–10 |
 | FR-OBS-001 | Durable accepted domain mutation | Transactional outbox and consumer dedupe | domain events, dashboard queries | 10 |
+| FR-OBS-002–003 | Every current viewer with server-bound session | Immutable measurement sessions, common interval ledger and sponsored-only charge | playback sessions/interval ingestion; canonical interval events | 6, 8, 10 |
 | FR-RET-001–002 | Record past applicable retention cutoff | Request expiry filter + retention workers | expiry/retention completed/failed | 10 |
 | FR-DEMO-001 | Local operator credential + demo mode | Scenario/clock/fault adapters | operator state/scenario/fault routes | 11–12 |
 

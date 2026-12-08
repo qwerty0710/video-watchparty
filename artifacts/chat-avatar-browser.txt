@@ -1,0 +1,8 @@
+
+Running 1 test using 1 worker
+
+(node:15412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [chromium] › tests\e2e\chat-rendering.spec.ts:4:1 › guest typing and chat preserve both room screens and playback (8.1s)
+
+  1 passed (9.3s)

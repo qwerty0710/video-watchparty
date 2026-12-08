@@ -1,3 +1,4 @@
+> Current implementation: Go gateway/core/worker, one instance each, Compose dependencies and Shaka browser player. Use [the current runbook](19-local-setup-and-runbook.md) and [verification status](22-handoff-status-and-verification.md) before this acceptance walkthrough. This script is a rehearsal target; unexecuted browser/media/load cases must be identified as pending, never narrated as a successful demonstration. Kafka is an asynchronous delivery boundary and does not grant room access.
 # Interview demonstration script
 
 **Goal:** explain the product and demonstrate privacy, synchronized VOD/live, host fencing, cross-party quota, chat, metrics, and failure behavior in 12–15 minutes. Do not claim production capacity from the laptop.
@@ -21,6 +22,7 @@
 | 1:00–2:30 | hostA creates room with synthetic guest emails; open invitation and verification code in Mailpit | Expiry at created+24h, roster cap, cookie established, usedAt after first admitted guest |
 | 2:30–3:15 | outsider opens copied guest link while authenticated as wrong email | Generic denial, no title/roster, no membership; verified identity matters more than possession of link |
 | 3:15–4:45 | Host plays/seeks VOD; guest joins late or reloads | Actual video positions converge; snapshot sequence and drift visible; guest cannot seek independently |
+| Within existing playback segment | Briefly show authorityVersion advancing without a new command; point to automated60s evidence | Premium and sponsored guests receive renewed deadlines; playback sequence can remain unchanged |
 | 4:45–6:15 | Drop host renewal; wait; transfer to creator's second device | Guest pauses by authority deadline; epoch increments; old-host command rejected; explicit resume |
 | 6:15–8:15 | Load concurrent scenario, guestA joins A+B, seed10s remaining while paused, play both | Separate timelines; two reservations share one budget; additive use drains in ~5s if both ready; no overspend; chat still works |
 | 8:15–9:00 | Banner synthetic purchase | Unobtrusive banner, labeled fake purchase; future Premium playback allowed; historical usage remains |
@@ -48,6 +50,8 @@ Scenario switching resets demo state and pauses sessions. Announce it rather tha
 - Old device socket existing does not mean old device owns authority.
 - Quota `confirmed`, `reserved`, `uncertain`, `available` are distinct.
 - Two party positions can differ for one guest, but its quota cannot split into independent balances.
+- Host seek moves the shared VOD/live-DVR target; only actual playback seconds count. A pre-seek report cannot overwrite the newer sequence.
+- Premium host/guest watch time is present in the same validated ledger, with zero sponsored charge. Late reports retain original title/class.
 - Chat survives quota exhaustion but not party expiry.
 - Dashboards exclude sandbox events from production business reporting.
 - A clock-advance demo tests logic, not a 24h connection soak.
@@ -63,6 +67,12 @@ Scenario switching resets demo state and pauses sessions. Announce it rather tha
 **Is the host the source of truth?** Host chooses controls; server validates current host epoch and stores canonical order/time. Untrusted client clocks do not own state.
 
 **Why a reservation ledger?** Starts/stops can race and reports can be delayed. A mutable “remaining” counter plus client deadlines can double spend or double charge.
+
+**How do guests know the host is still present without commands?** Each accepted renewal carries readiness/intent and produces a full party.authority snapshot with independent authorityVersion. Guests refresh from newer versions even with unchanged playback sequence. Mere socket liveness cannot extend authority or keep a stalled host PLAYING.
+
+**What happens if the host's buffering PAUSE is lost?** Every renewal repeats the latest readiness and intent. The server pauses before extending authority; if all renewals are also lost, the old deadline expires. Ready recovery requires explicit PLAY.
+
+**How are Premium viewing and content switches measured?** All viewers submit validated intervals; only sponsored intervals debit quota. Sessions retain immutable title/revision/class, so a delayed A report remains A after B begins. Show automated mixed/Premium and late-settlement cases rather than inventing a live result.
 
 **Why five-second permits?** Easy to demonstrate bounded cooperative stopping. At extreme production load it is expensive; document longer/batched reservations and media enforcement tradeoffs rather than calling this production-optimal.
 

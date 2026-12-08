@@ -51,12 +51,16 @@ Every automated case sets a fixed domain clock, seeds a named fixture, executes 
 | TC-HOST-002 | FR-HOST-002 | Drop host packets without clean close, wait lease deadline | Guests paused <=5s lease +1s browser tolerance; paused anchor at cutoff | I/B |
 | TC-HOST-003 | FR-HOST-003 | Takeover while delayed old SEEK/PLAY queued | New epoch unique, paused until new PLAY, stale commands rejected | I/B |
 | TC-HOST-004 | FR-HOST-004 | Revoke host entitlement, then restore | All sponsored playback pauses, same room/expiry survives | I/B |
+| TC-HOST-005 | FR-HOST-005 | Healthy host renews for 60s without playback commands; Premium and sponsored guests active; then stop renewals | Guests accept higher authorityVersion with unchanged sequence and keep playing; stop by last five-second deadline after loss | I/B |
+| TC-HOST-006 | FR-HOST-006 | Drop immediate buffering PAUSE and host.media, retain renewals carrying BUFFERING; then report READY | Next renewal commits PAUSED before deadline extension for all guests; stale READY rejected; recovery stays paused until explicit PLAY | I/B |
 | TC-PLAY-001 | FR-PLAY-001 | Host play/pause/seek/change title; guest tries controls | All authoritative snapshots ordered, guest cannot override | I/B |
 | TC-PLAY-002 | FR-PLAY-002 | Join at host position 40s, delay load 3s, deny autoplay | Seek current readiness target (~43s), explicit start syncs, not stale 40s | B |
 | TC-PLAY-003 | FR-PLAY-003 | Reorder seq 5 then 4; old epoch; skip seq; reconnect | Old ignored, gap gets current snapshot, no control replay | U/I/B |
 | TC-PLAY-004 | FR-PLAY-004 | Inject +/-0.2s, +/-0.8s, +/-3s drift | No action / rate correction / seek; convergence measured after readiness | U/B |
 | TC-PLAY-005 | FR-PLAY-005 | Buffer guest, buffer host, resume each | Guest local pause/catchup; host shared pause; buffered duration excluded confirmed quota | B |
 | TC-PLAY-006 | FR-PLAY-008 | Reach VOD end, select next title, send old-revision event | Room alive, new revision, old event ignored | B |
+| TC-PLAY-007 | FR-HOST-005 | Deliver same-sequence newer authorityVersion, then older version; drop PAUSE broadcast and deliver later full authority snapshot | Deadline refresh accepted without sequence change; no deadline/state regression; later snapshot repairs lost pause | U/I/B |
+| TC-PLAY-008 | FR-PLAY-001, FR-PLAY-004, FR-Q-002 | Host seeks VOD forward/backward and while paused; delay pre-seek report; repeat seek inside/outside live DVR | Guests follow accepted target; old observedSequence cannot overwrite anchor; same title segment persists; actual seconds only charged; DVR denial explicit | U/I/B |
 | TC-LIVE-001 | FR-PLAY-006 | Host 20s behind live; guest joins; seek outside 120s DVR | Guests follow timestamp; out-of-range paused/resync, no invalid loop | B |
 | TC-LIVE-002 | FR-PLAY-007 | Restart feed/discontinuity with delayed manifest | Mapping refreshed/revision incremented; no unrelated timestamp seek | I/B |
 
@@ -73,6 +77,8 @@ Every automated case sets a fixed domain clock, seeds a named fixture, executes 
 | TC-Q-007 | FR-Q-007 | Rolling fixture, advance 30s then 60s, retry exhausted session | Old contribution 60→30→0s; allowance restored, no reset | U/I/B |
 | TC-Q-008 | FR-Q-008 | Upgrade exhausted guest; Premium guest plays; downgrade again | Future unmetered Premium, old usage intact, downgrade rechecks window | I/B |
 | TC-Q-009 | FR-Q-009 | Forge future/old times, oversized interval, wrong account/epoch, overlapping ordinal | Rejected/clipped per contract; no minted/refunded budget from client claims | I |
+| TC-Q-010 | FR-OBS-002, FR-Q-003, FR-Q-005 | Submit one sponsored interval through common session route and permit adapter concurrently, then retry | Same session/ordinal/range yields one row, one charge, one watch event; changed content conflicts; array ordinals advance across permits | I |
+| TC-Q-011 | FR-Q-001, FR-Q-007 | Watch23h55m fromJan1 00:00, stop29d23h56m, resumeJan31 23:51 with stale cached5m; continue4m then5m | Fresh available balance23h56m at resume; old4m ages out while new4m enters, still23h56m; after5m balance23h55m; no fixed reset/cached grant | U/I |
 
 ## Social, privacy, metrics, demo
 
@@ -84,6 +90,11 @@ Every automated case sets a fixed domain clock, seeds a named fixture, executes 
 | TC-SOC-004 | FR-SOC-004 | Reconnect history, expire while worker down | Deduped ordered history only before expiry; no expired data | I/B |
 | TC-CONV-001 | FR-CONV-001 | Banner visibility/click, synthetic purchase twice, exhausted guest upgrade | One purchase, labeled demo, entitlement immediate, no real charge | I/B |
 | TC-OBS-001 | FR-OBS-001 | Stop analytics consumer, perform domain writes, restart/replay twice | Domain continues within storage bounds; one analytic count/event; no raw identity/chat | I |
+| TC-OBS-002 | FR-OBS-002 | Premium host and sponsored guest each produce 60s confirmed intervals on one title | 120 viewer-seconds, 60s two-account overlap; only guest charges 60s; no Premium permit needed | I/B |
+| TC-OBS-003 | FR-OBS-002 | Premium host and Premium guest each play 60s in an all-Premium party | Same 120 viewer-seconds/group overlap; zero sponsored debit/reservation; canonical events present | I/B |
+| TC-OBS-004 | FR-OBS-003 | Guest plays A 10s, switches to B 5s, then A's old report arrives | Per-account A=10s/B=5s, immutable original content/class; post-cutover A time rejected, no lookup of current title | I |
+| TC-OBS-005 | FR-OBS-003 | Guest plays title A sponsored 30s, upgrades, plays Premium 30s; settle old segment late | Total confirmed 60s, sponsored debit 30s; old title/class preserved; no overlap across server upgrade cutover | I |
+| TC-OBS-006 | FR-OBS-002 | 100 concurrent session opens for same party/account with distinct keys; report same playing interval through returned IDs; close/reopen at cutover | One canonical open ID, one interval/event/debit; old/new segments do not overlap; another party may open independent concurrent session | I |
 | TC-RET-001 | FR-RET-001 | Events at 30d-1ms/exact 30d; old mapping, cache, replay, restore fixture | Expired identifiable records inaccessible/erased; no identity resurrection | I |
 | TC-RET-002 | FR-RET-002 | Expire chat, crash cleanup mid-batch, restart | Immediate invisible; eventual physical delete, no wrong-party deletion | I |
 | TC-DEMO-001 | FR-DEMO-001 | Repeat reset/seed, change domain time, try remote/operator unauthenticated route | Stable fixtures/new run ID; no real-time timer corruption; operator inaccessible remotely | I/B |

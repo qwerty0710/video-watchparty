@@ -42,6 +42,11 @@
 | D-36 | D | Email changes, account merges, and family profiles outside v1; invitations bind account after claim | Production integration must define these |
 | D-37 | D | Local controls loopback-only and explicit demo mode | Never enabled on public production ingress |
 | D-38 | D | Document visible conversation separately; no claim of official export | Hidden prompts/reasoning excluded |
+| D-39 | D | All current viewers receive versioned party.authority snapshots on host renewal, including unchanged playback sequence | Private host ack/transport ping never refreshes guest authority |
+| D-40 | D | Host renewals repeat readiness and playback intent; stalled reports commit PAUSED before renewal, READY requires explicit PLAY | Fixes lost buffering-PAUSE fallback without waiting for a healthy socket to expire |
+| D-41 | D | One validated viewing-interval pipeline for Premium hosts/guests and sponsored viewers; only sponsored subset charged | Quota settlement alone cannot measure all viewing or group overlap |
+| D-42 | D | Immutable content/revision/billing segment on measurement session and reservation; clip late reports at cutover | Current party content cannot determine a historical report's title |
+| D-43 | U | Approved Go implementation: one gateway, one transactional core and one worker; React/Vite frontend; PostgreSQL, Redis, Kafka, ClickHouse and Mailpit in Compose | Supersedes the earlier Node/Fastify one-backend default; no replicas, Kubernetes or automatic scaling |
 
 ## Source corrections to carry forward
 
@@ -52,7 +57,13 @@
 - An early answer suggested absolute aggregate 30s overrun. This is not supported solely by browser leases; final docs qualify enforcement and aggregate limits.
 - A proposed reactions-only MVP/reporting expansion was not accepted. Mandatory chat remains; advanced moderation does not silently enter scope.
 
-## External constraints and non-blocking follow-ups
+## Future support and delivery clarification
+
+The owner requested an easily addable future customer-care restoration path after confirmed failed/no-watch attempts, with diagnostic evidence and a possible one-hour eligibility threshold. Preserve correlated measurements, reconciled reservation state and auditable account-adjustment boundaries; no customer-care implementation or active cooldown exception is added now. Distinguish creator creation-credit from sponsored guest usage correction. The one-hour policy's exact meaning is intentionally deferred until that feature is implemented. See [flow clarifications](27-flow-clarifications-and-support-extensibility.md).
+
+Queue-based email/in-app delivery complements the existing outbox. Persist roster authorization before personal-chat links are usable; asynchronous delivery workers do not create membership or mark usedAt. The local Mailpit choice remains unchanged.
+
+## External integration constraints
 
 | Constraint | Local default | Production resolution |
 |---|---|---|

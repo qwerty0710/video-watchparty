@@ -4,20 +4,29 @@
 
 ```mermaid
 flowchart LR
-  B[Host and guest browser contexts] --> W[React web app]
-  W --> A[Fastify HTTP and WebSocket authority]
-  A --> P[(PostgreSQL)]
-  A --> R[(Redis ephemeral fan-out)]
-  A --> M[Mailpit inbox]
-  O[Loopback operator UI] --> A
-  B --> V[Local VOD and live HLS media]
-  P --> J[Outbox and cleanup workers]
-  J --> D[Analytics aggregates and dashboard]
+  B[Host and guest browsers] --> G[One Go gateway: HTTP WebSocket and protected media]
+  G -->|internal protobuf gRPC| C[One Go transactional core]
+  C --> P[(PostgreSQL 17 authority and outbox)]
+  G --> R[(Redis transient fan-out and presence)]
+  P --> W[One Go worker]
+  W --> K[Single-node Kafka KRaft]
+  K --> W
+  W --> M[Mailpit inbox]
+  W --> H[(ClickHouse analytics)]
+  O[Loopback operator UI] --> G
 ```
 
-One Node backend process owns the local party state and workers, but all important authority survives in PostgreSQL. Redis routes ephemeral notifications, not source-of-truth leases or quota. React uses the same-origin `/api/v1` and `/ws` paths through Vite's development proxy. Media is served over HTTP separately; video bytes never cross the party socket.
+The approved deployment has one instance of each application service type. The transactional core holds party and account modules together to preserve atomic SQL decisions. The gateway uses internal gRPC, serves built React assets, and asks core before delivering every protected sample-media request. Video bytes never cross the party socket. Worker deliveries cannot authorize admission or playback. Redis contains transient state only.
 
-Suggested layout: `apps/web`, `apps/api`, `packages/contracts`, `packages/domain`, `db/migrations`, `tests/integration`, `tests/e2e`, `tests/load`, `scripts`, `infra`, `media/generated`. Package ownership and exact work units are in [implementation](18-implementation-plan.md).
+Source layout: `cmd/{gateway,core,worker}`, `internal/{config,gateway,transport,core,db,worker,telemetry}`, `proto`, `gen`, `migrations`, `queries`, `apps/web`, `tests/e2e`, `tests/load`, `scripts` and `infra`. Node serves frontend tooling only. See [implementation](18-implementation-plan.md) and [framework/module decisions](28-framework-decisions-and-module-design.md).
+
+## Current diagrams and recovery boundaries
+
+The [implemented HLD with choices C1-C12](24-high-level-design-and-justification.md) and [data-flow diagram](30-data-flow-and-recovery.md) describe the current local stack, including the media generator and private worker analytics read path. Production evolution below remains a separate future design.
+
+The host alone changes shared playback. Guests repair stale live manifests/mappings locally with bounded retry and seek to host program time; they never send host control commands or replace the shared live generation. Host refresh preserves guest measurement sessions while fencing the old host connection. Explicit transfer still fences old-epoch sessions. Content completion keeps host renewals, chat and next-title controls active until the room expires.
+
+Product aggregates come from ClickHouse through the worker's private HTTP query service, proxied by the guarded core and gateway. PostgreSQL owns current authority, measurement ledger and pipeline receipts. The gateway serves protected HLS from the shared fixture volume after core authorization; no media bytes travel on the party socket.
 
 ## Logical services
 
@@ -27,13 +36,14 @@ Suggested layout: `apps/web`, `apps/api`, `packages/contracts`, `packages/domain
 | Party service | Creator eligibility, roster, admissions, lifecycle | Account quota |
 | Device authority | Per-party account lease and host epoch | Hardware fingerprint |
 | Timeline authority | Server-approved snapshot, ordering, content revision | CDN/video delivery |
-| Quota service | Account lock, interval ledger, reservations, settlement | Party chat |
+| Playback measurement | Validated intervals for every viewer, immutable title/class segments, common dedupe; invokes quota only for sponsored intervals | Giving Premium viewers free quota records or deriving title from current room state |
+| Quota service | Account lock, sponsored subset of interval ledger, reservations, settlement | Premium viewing measurement or party chat |
 | Social service | Room messages, rate limits, reaction forwarding | Video synchronization |
 | Outbox worker | Durable lifecycle/usage/conversion event publication | Authorization decisions |
 | Retention worker | Logical expiry follow-up, erasure, safe quota cleanup | Extending expired access |
 | Operator adapter | Sandbox scenario control and inspection | Production administrative access |
 
-These are module boundaries in the local backend, not a requirement to deploy nine services.
+These are module boundaries across the three local Go processes; they do not require a separate deployment per domain module.
 
 ## Production evolution
 
@@ -60,6 +70,8 @@ sequenceDiagram
   Q->>Q: Lock account, calculate rolling budget
   Q-->>G: Bounded permit or quota denial
 ```
+
+After admission, all viewers open server-bound measurement sessions; sponsored viewers additionally reserve quota. A common interval-ingestion service records both Premium and sponsored viewing, but only sponsored intervals call the account-budget path. Content/class segments are immutable, so late events never use the room's current title.
 
 Admission can succeed even if quota fails. Do not hold the party transaction while performing media startup, email delivery, or remote quota calls.
 
@@ -94,7 +106,13 @@ flowchart LR
 
 Core domain state and outbox commit together; private email secrets never enter analytics. Worker restarts can duplicate delivery attempts, not logical event effects.
 
-## Failure behavior
+Notification delivery can be queued per recipient/channel (email or existing-platform in-app). At scale a party dispatch event can fan out asynchronously, while the creator shares the already-authorized link through personal chat immediately. Outbox ensures publication durability, queue smooths delivery load, and workers dedupe/retry independently. The frozen roster must exist before sharing; delivery is not enrollment and cannot set usedAt. See [delivery clarification](27-flow-clarifications-and-support-extensibility.md).
+
+## Authority renewal and player readiness
+
+The current host sends its latest HostMediaReport with every ~1.5s renewal. Under the party transaction, non-ready or paused intent commits canonical PAUSED before lease extension. Server publishes full party.authority with a fresh authorityVersion/deadline to **every** current viewer, even if command sequence did not change. Gateways may coalesce latest versions but cannot invent deadlines or treat WebSocket liveness as playing authority. This closes both false guest expiry and lost buffering-PAUSE gaps. Recovery to ready remains paused until explicit current-host PLAY. See [contracts](10-http-websocket-and-error-contracts.md).
+
+## Failure behavior by dependency
 
 | Failure | Existing guests | New operations | Recovery |
 |---|---|---|---|

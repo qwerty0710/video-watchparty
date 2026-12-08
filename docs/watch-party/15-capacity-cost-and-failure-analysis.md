@@ -15,11 +15,15 @@
 | 5s permit renewals | 990M/5 =198M/s (round upper estimate 200M/s) | Plus settlements and account lock contention |
 | 15s alternative | 990M/15 =66M/s | Lower rate, different latency/enforcement tradeoff |
 | Host renewal at 1.5s | 10M/1.5 ≈6.67M/s | Lease traffic separate from timeline commands |
+| Guest authority delivery at 1.5s | 6.67M renewals/s ×99 ≈660M deliveries/s | Local full-snapshot renewal protocol is additional traffic even with zero playback commands |
+| All-viewer interval reporting at 5s | 1B/5 =200M reports/s | Includes Premium hosts/guests; sponsored settlement already part of this reporting path, do not count it twice |
 | Guest lease at 10s | 990M/10 =99M/s | Avoid a durable write for every gateway heartbeat in evolved design |
 | 1B socket ping at 30s | ≈33.33M/s | Transport liveness can be gateway-local |
 | 1B metadata heartbeat at 1KB/30s | ≈33.33GB/s one way | Excludes TLS, headers, replication, ack |
 
 Do not treat one billion as unique new accounts, invite opens, or always-sponsored viewers. Model party occupancy, Premium mix, same-account concurrency, and time zones independently.
+
+Five-second grants are a maximum local slice, not a guaranteed five-second renewal cadence. Early renewal, host-deadline clipping and clock uncertainty can make actual reserve traffic higher than the nominal 198M/s. Independent authorityVersion updates close the healthy-host false-expiry gap but add substantial fan-out: at 300 bytes/snapshot, 660M deliveries/s is about 198GB/s payload before protocol/replication. Production must benchmark latest-version coalescing, gateway delegation and authority proof distribution without inventing future deadlines or dropping canonical pause state. The local protocol is not a production capacity claim.
 
 ## Illustrative event amplification
 

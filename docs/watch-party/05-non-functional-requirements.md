@@ -8,7 +8,7 @@ All production SLOs below are **targets, not measured achievements**. Local corr
 |---|---|---|---|
 | NFR-C-001 | Creator eligibility/create/cancel-first-join | Serializable per creator + party transaction | Reject/retry; no duplicate creation |
 | NFR-C-002 | Private roster/claim/admission | Strong within party authority; verified account binding | Deny unverified admission, never public fallback |
-| NFR-C-003 | Host/device lease transfer | Linearizable ownership with fencing epoch | Existing bounded lease expires, then pause |
+| NFR-C-003 | Host/device lease transfer and authority renewal | Linearizable ownership/authorityVersion; readiness pause committed before renewed snapshot | Existing bounded lease expires, then pause; no guest refresh from mere transport liveness |
 | NFR-C-004 | Quota reservation | Strong per account, durable idempotency | Deny new permits; existing reserved slices expire |
 | NFR-C-005 | Canonical playback | Ordered writes per party; monotonically fenced | Pause on authority expiry; snapshot after recovery |
 | NFR-C-006 | Chat/presence/reactions | Eventual delivery; chat deduped/persisted, reactions best effort | Show degraded state, no media authorization bypass |
@@ -63,7 +63,7 @@ Overload order: sample optional telemetry → coalesce reactions → restrict ch
 - **NFR-SEC-003:** payload/frame/rate bounds; per-account/per-party limits; no reliance on physical-device fingerprint for security.
 - **NFR-RET-001:** identifiable analytics TTL 30d, no indefinitely retained per-user historical aggregate. Chat invisible at expiry and physical deletion target <=60s locally with retries.
 - **NFR-OBS-001:** critical incidents visible <=2m in production; identify region/cell/service/client version; no per-user or party metric labels.
-- **NFR-OBS-002:** quota invariants and authority conflicts alert immediately; analytics lag and deletion failure monitored separately.
+- **NFR-OBS-002:** quota invariants and authority conflicts alert immediately; analytics lag and deletion failure monitored separately. Universal validated viewing intervals include Premium sessions and immutable title/revision; never infer all watch time solely from quota debits.
 - **NFR-TEST-001:** deterministic clock, reproducible seeds, real PostgreSQL concurrency tests, browser evidence, explicit negative-path tests.
 
 ## Local resource baseline

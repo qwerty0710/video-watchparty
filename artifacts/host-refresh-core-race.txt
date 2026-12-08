@@ -1,0 +1,75 @@
+ Container watch-party-validation-postgres-1 Running 
+ Container watch-party-validation-kafka-1 Running 
+ Container watch-party-validation-redis-1 Running 
+ Container watch-party-validation-clickhouse-1 Running 
+ Container watch-party-validation-kafka-permissions-1 Starting 
+ Container watch-party-validation-kafka-permissions-1 Started 
+ Container watch-party-validation-kafka-permissions-1 Waiting 
+ Container watch-party-validation-kafka-permissions-1 Exited 
+ Container watch-party-validation-kafka-1 Waiting 
+ Container watch-party-validation-kafka-1 Healthy 
+ Container watch-party-validation-kafka-init-1 Starting 
+ Container watch-party-validation-kafka-init-1 Started 
+ Image watch-party-validation-checks Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 611B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 884B done
+#2 DONE 0.2s
+
+#3 [internal] load metadata for docker.io/library/golang:1.27.4@sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5
+#3 DONE 0.2s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 181B done
+#4 DONE 0.0s
+
+#5 [checks 1/5] FROM docker.io/library/golang:1.27.4@sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5
+#5 resolve docker.io/library/golang:1.27.4@sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5 0.1s done
+#5 DONE 0.1s
+
+#6 [internal] load build context
+#6 transferring context: 11.15kB 0.0s done
+#6 DONE 0.1s
+
+#7 [checks 4/5] RUN go mod download
+#7 CACHED
+
+#8 [checks 2/5] WORKDIR /src
+#8 CACHED
+
+#9 [checks 3/5] COPY go.mod go.sum ./
+#9 CACHED
+
+#10 [checks 5/5] COPY . .
+#10 CACHED
+
+#11 exporting to image
+#11 exporting layers
+#11 exporting layers 0.3s done
+#11 exporting manifest sha256:af10e525f1180ddba0196782f0ed84341b2d1b9cc316c73bd0bfd9b36209cd94 0.0s done
+#11 exporting config sha256:01447b0ebe5b27e950d97d1f48142d1fefd922a5e45c9e03e23ff9214812bcd2 0.1s done
+#11 exporting attestation manifest sha256:fee38eb469e70fc82c8c631bc0fca6acfc906792cd60ac7cf812ed954539d19a 0.1s done
+#11 exporting manifest list sha256:3d8ea457d5d6cf3c2bfbea108ce9e108157573a4de718ac2e155d130700d724f
+#11 exporting manifest list sha256:3d8ea457d5d6cf3c2bfbea108ce9e108157573a4de718ac2e155d130700d724f 0.2s done
+#11 naming to docker.io/library/watch-party-validation-checks:latest
+#11 naming to docker.io/library/watch-party-validation-checks:latest 0.0s done
+#11 unpacking to docker.io/library/watch-party-validation-checks:latest 0.1s done
+#11 DONE 0.9s
+
+#12 resolving provenance for metadata file
+#12 DONE 0.0s
+ Image watch-party-validation-checks Built 
+ Container watch-party-validation-redis-1 Waiting 
+ Container watch-party-validation-kafka-init-1 Waiting 
+ Container watch-party-validation-clickhouse-1 Waiting 
+ Container watch-party-validation-postgres-1 Waiting 
+ Container watch-party-validation-redis-1 Healthy 
+ Container watch-party-validation-clickhouse-1 Healthy 
+ Container watch-party-validation-postgres-1 Healthy 
+ Container watch-party-validation-kafka-init-1 Exited 
+ Container watch-party-validation-checks-run-c838d85e324a Creating 
+ Container watch-party-validation-checks-run-c838d85e324a Created 
+ok  	github.com/adithya/watchparty/internal/core	43.526s

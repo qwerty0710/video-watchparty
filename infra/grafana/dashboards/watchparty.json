@@ -1,0 +1,10 @@
+{
+ "uid":"watchparty-local","title":"Watch Party Local Operations","schemaVersion":39,"version":1,
+ "timezone":"browser","refresh":"5s","tags":["sandbox"],"time":{"from":"now-15m","to":"now"},
+ "panels":[
+  {"id":1,"title":"Service scrape health","type":"stat","gridPos":{"h":6,"w":24,"x":0,"y":0},"datasource":{"type":"prometheus","uid":"prometheus"},"targets":[{"expr":"up","legendFormat":"{{job}}"}]},
+  {"id":2,"title":"Worker publications and consumed effects / second","type":"timeseries","gridPos":{"h":9,"w":12,"x":0,"y":6},"datasource":{"type":"prometheus","uid":"prometheus"},"targets":[{"expr":"rate(watchparty_worker_published_total[1m])","legendFormat":"published"},{"expr":"rate(watchparty_worker_consumed_total[1m])","legendFormat":"consumed"}]},
+  {"id":3,"title":"Worker retry failures / second","type":"timeseries","gridPos":{"h":9,"w":12,"x":12,"y":6},"datasource":{"type":"prometheus","uid":"prometheus"},"targets":[{"expr":"rate(watchparty_worker_failures_total[1m])","legendFormat":"failed attempts"}]},
+  {"id":4,"title":"Go memory by service","type":"timeseries","gridPos":{"h":9,"w":24,"x":0,"y":15},"datasource":{"type":"prometheus","uid":"prometheus"},"targets":[{"expr":"go_memstats_heap_alloc_bytes","legendFormat":"{{job}}"}]}
+ ]
+}

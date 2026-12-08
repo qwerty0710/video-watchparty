@@ -1,0 +1,13 @@
+
+Running 4 tests using 1 worker
+
+(node:25344) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [chromium] › tests\e2e\chat-rendering.spec.ts:4:1 › guest typing and chat preserve both room screens and playback (7.5s)
+  ok 2 [chromium] › tests\e2e\content-end.spec.ts:4:1 › content end keeps the host lease, guest chat, and next-title controls active (13.6s)
+  ok 3 [chromium] › tests\e2e\host-refresh.spec.ts:4:1 › sponsored guest resumes after host refresh without stale device or allowance stall (17.8s)
+LIVE_SYNC {"host":{"program":1796710222662,"paused":false},"viewer":{"program":null,"paused":true},"canonical":{"program":"2026-12-08T06:10:17.817Z","anchor":"2026-12-07T12:00:02.326863Z","server":"2026-12-07T12:00:06.78948Z","state":"PLAYING"},"gate":"Preparing your player","hostGate":""}
+LIVE_SYNC {"host":{"program":1796710222962,"paused":false},"viewer":{"program":1796710222139,"paused":false},"canonical":{"program":"2026-12-08T06:10:17.817Z","anchor":"2026-12-07T12:00:02.326863Z","server":"2026-12-07T12:00:06.78948Z","state":"PLAYING"},"gate":"","hostGate":""}
+  ok 4 [chromium] › tests\e2e\live-catchup.spec.ts:4:1 › a stale live guest reloads and follows the host without changing host playback (8.5s)
+
+  4 passed (49.0s)

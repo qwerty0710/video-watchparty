@@ -1,0 +1,13 @@
+?   	github.com/adithya/watchparty/cmd/core	[no test files]
+ok  	github.com/adithya/watchparty/cmd/gateway	2.572s
+?   	github.com/adithya/watchparty/cmd/worker	[no test files]
+?   	github.com/adithya/watchparty/gen/watchparty/v1	[no test files]
+ok  	github.com/adithya/watchparty/internal/config	1.428s
+ok  	github.com/adithya/watchparty/internal/core	46.485s
+?   	github.com/adithya/watchparty/internal/db	[no test files]
+ok  	github.com/adithya/watchparty/internal/gateway	2.782s
+?   	github.com/adithya/watchparty/internal/runtime	[no test files]
+ok  	github.com/adithya/watchparty/internal/telemetry	1.976s
+ok  	github.com/adithya/watchparty/internal/transport	1.963s
+ok  	github.com/adithya/watchparty/internal/worker	4.462s
+ok  	github.com/adithya/watchparty/tests/integration	8.556s

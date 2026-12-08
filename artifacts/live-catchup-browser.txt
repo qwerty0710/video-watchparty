@@ -1,0 +1,69 @@
+
+Running 1 test using 1 worker
+
+(node:9244) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+LIVE_SYNC {"host":{"program":1796709654281,"paused":false},"viewer":{"program":null,"paused":true},"canonical":{"program":"2026-12-08T06:00:49.823Z","anchor":"2026-12-07T12:00:02.80308Z","server":"2026-12-07T12:00:06.873462Z","state":"PLAYING"},"gate":"Preparing your player","hostGate":""}
+LIVE_SYNC {"host":{"program":1796709654682,"paused":false},"viewer":{"program":1796709662873,"paused":true},"canonical":{"program":"2026-12-08T06:00:49.823Z","anchor":"2026-12-07T12:00:02.80308Z","server":"2026-12-07T12:00:06.873462Z","state":"PLAYING"},"gate":"Catching up to the host…","hostGate":""}
+LIVE_SYNC {"host":{"program":1796709655187,"paused":false},"viewer":{"program":1796709663464,"paused":true},"canonical":{"program":"2026-12-08T06:00:49.823Z","anchor":"2026-12-07T12:00:02.80308Z","server":"2026-12-07T12:00:08.232374Z","state":"PLAYING"},"gate":"Catching up to the host…","hostGate":""}
+LIVE_SYNC {"host":{"program":1796709656281,"paused":false},"viewer":{"program":1796709664469,"paused":true},"canonical":{"program":"2026-12-08T06:00:49.823Z","anchor":"2026-12-07T12:00:02.80308Z","server":"2026-12-07T12:00:08.373623Z","state":"PLAYING"},"gate":"Catching up to the host…","hostGate":""}
+LIVE_SYNC {"host":{"program":1796709657280,"paused":false},"viewer":{"program":1796709665469,"paused":true},"canonical":{"program":"2026-12-08T06:00:49.823Z","anchor":"2026-12-07T12:00:02.80308Z","server":"2026-12-07T12:00:09.873328Z","state":"PLAYING"},"gate":"Catching up to the host…","hostGate":""}
+LIVE_SYNC {"host":{"program":1796709658280,"paused":false},"viewer":{"program":1796709666570,"paused":true},"canonical":{"program":"2026-12-08T06:00:49.823Z","anchor":"2026-12-07T12:00:02.80308Z","server":"2026-12-07T12:00:11.373319Z","state":"PLAYING"},"gate":"Catching up to the host…","hostGate":""}
+LIVE_SYNC {"host":{"program":1796709659381,"paused":false},"viewer":{"program":1796709667563,"paused":true},"canonical":{"program":"2026-12-08T06:00:49.823Z","anchor":"2026-12-07T12:00:02.80308Z","server":"2026-12-07T12:00:11.373319Z","state":"PLAYING"},"gate":"Catching up to the host…","hostGate":""}
+LIVE_SYNC {"host":{"program":1796709660380,"paused":false},"viewer":{"program":1796709668664,"paused":true},"canonical":{"program":"2026-12-08T06:00:49.823Z","anchor":"2026-12-07T12:00:02.80308Z","server":"2026-12-07T12:00:12.873705Z","state":"PLAYING"},"gate":"Catching up to the host…","hostGate":""}
+LIVE_SYNC {"host":{"program":1796709661481,"paused":false},"viewer":{"program":1796709669674,"paused":true},"canonical":{"program":"2026-12-08T06:00:49.823Z","anchor":"2026-12-07T12:00:02.80308Z","server":"2026-12-07T12:00:14.37413Z","state":"PLAYING"},"gate":"Catching up to the host…","hostGate":""}
+LIVE_SYNC {"host":{"program":1796709662481,"paused":false},"viewer":{"program":1796709670766,"paused":true},"canonical":{"program":"2026-12-08T06:00:49.823Z","anchor":"2026-12-07T12:00:02.80308Z","server":"2026-12-07T12:00:14.37413Z","state":"PLAYING"},"gate":"Catching up to the host…","hostGate":""}
+LIVE_SYNC {"host":{"program":1796709663580,"paused":false},"viewer":{"program":1796709671763,"paused":true},"canonical":{"program":"2026-12-08T06:00:49.823Z","anchor":"2026-12-07T12:00:02.80308Z","server":"2026-12-07T12:00:15.87405Z","state":"PLAYING"},"gate":"Catching up to the host…","hostGate":""}
+LIVE_SYNC {"host":{"program":1796709664581,"paused":false},"viewer":{"program":1796709672766,"paused":true},"canonical":{"program":"2026-12-08T06:00:49.823Z","anchor":"2026-12-07T12:00:02.80308Z","server":"2026-12-07T12:00:17.373445Z","state":"PLAYING"},"gate":"Catching up to the host…","hostGate":""}
+LIVE_SYNC {"host":{"program":1796709665690,"paused":false},"viewer":{"program":1796709673873,"paused":true},"canonical":{"program":"2026-12-08T06:00:49.823Z","anchor":"2026-12-07T12:00:02.80308Z","server":"2026-12-07T12:00:18.732656Z","state":"PLAYING"},"gate":"Catching up to the host…","hostGate":""}
+LIVE_SYNC {"host":{"program":1796709666680,"paused":false},"viewer":{"program":1796709674874,"paused":true},"canonical":{"program":"2026-12-08T06:00:49.823Z","anchor":"2026-12-07T12:00:02.80308Z","server":"2026-12-07T12:00:18.87376Z","state":"PLAYING"},"gate":"Catching up to the host…","hostGate":""}
+LIVE_SYNC {"host":{"program":1796709667689,"paused":false},"viewer":{"program":1796709675966,"paused":true},"canonical":{"program":"2026-12-08T06:00:49.823Z","anchor":"2026-12-07T12:00:02.80308Z","server":"2026-12-07T12:00:20.372785Z","state":"PLAYING"},"gate":"Catching up to the host…","hostGate":""}
+LIVE_SYNC {"host":{"program":1796709668782,"paused":false},"viewer":{"program":1796709676965,"paused":true},"canonical":{"program":"2026-12-08T06:00:49.823Z","anchor":"2026-12-07T12:00:02.80308Z","server":"2026-12-07T12:00:21.873482Z","state":"PLAYING"},"gate":"Catching up to the host…","hostGate":""}
+LIVE_SYNC {"host":{"program":1796709669781,"paused":false},"viewer":{"program":1796709678069,"paused":true},"canonical":{"program":"2026-12-08T06:00:49.823Z","anchor":"2026-12-07T12:00:02.80308Z","server":"2026-12-07T12:00:21.873482Z","state":"PLAYING"},"gate":"Catching up to the host…","hostGate":""}
+LIVE_SYNC {"host":{"program":1796709670880,"paused":false},"viewer":{"program":1796709679072,"paused":true},"canonical":{"program":"2026-12-08T06:00:49.823Z","anchor":"2026-12-07T12:00:02.80308Z","server":"2026-12-07T12:00:23.372883Z","state":"PLAYING"},"gate":"Catching up to the host…","hostGate":""}
+LIVE_SYNC {"host":{"program":1796709671880,"paused":false},"viewer":{"program":1796709680073,"paused":true},"canonical":{"program":"2026-12-08T06:00:49.823Z","anchor":"2026-12-07T12:00:02.80308Z","server":"2026-12-07T12:00:24.873262Z","state":"PLAYING"},"gate":"Catching up to the host…","hostGate":""}
+LIVE_SYNC {"host":{"program":1796709672980,"paused":false},"viewer":{"program":1796709681163,"paused":true},"canonical":{"program":"2026-12-08T06:00:49.823Z","anchor":"2026-12-07T12:00:02.80308Z","server":"2026-12-07T12:00:24.873262Z","state":"PLAYING"},"gate":"Catching up to the host…","hostGate":""}
+LIVE_SYNC {"host":{"program":1796709673980,"paused":false},"viewer":{"program":1796709682163,"paused":true},"canonical":{"program":"2026-12-08T06:00:49.823Z","anchor":"2026-12-07T12:00:02.80308Z","server":"2026-12-07T12:00:26.373705Z","state":"PLAYING"},"gate":"Catching up to the host…","hostGate":""}
+LIVE_SYNC {"host":{"program":1796709674984,"paused":false},"viewer":{"program":1796709683275,"paused":true},"canonical":{"program":"2026-12-08T06:00:49.823Z","anchor":"2026-12-07T12:00:02.80308Z","server":"2026-12-07T12:00:27.874088Z","state":"PLAYING"},"gate":"Catching up to the host…","hostGate":""}
+LIVE_SYNC {"host":{"program":1796709676080,"paused":false},"viewer":{"program":1796709684263,"paused":true},"canonical":{"program":"2026-12-08T06:00:49.823Z","anchor":"2026-12-07T12:00:02.80308Z","server":"2026-12-07T12:00:27.874088Z","state":"PLAYING"},"gate":"Catching up to the host…","hostGate":""}
+LIVE_SYNC {"host":{"program":1796709677081,"paused":false},"viewer":{"program":1796709685364,"paused":true},"canonical":{"program":"2026-12-08T06:00:49.823Z","anchor":"2026-12-07T12:00:02.80308Z","server":"2026-12-07T12:00:29.373443Z","state":"PLAYING"},"gate":"Catching up to the host…","hostGate":""}
+LIVE_SYNC {"host":{"program":1796709678190,"paused":false},"viewer":{"program":1796709686374,"paused":true},"canonical":{"program":"2026-12-08T06:00:49.823Z","anchor":"2026-12-07T12:00:02.80308Z","server":"2026-12-07T12:00:30.873279Z","state":"PLAYING"},"gate":"Catching up to the host…","hostGate":""}
+LIVE_SYNC {"host":{"program":1796709679181,"paused":false},"viewer":{"program":1796709687365,"paused":true},"canonical":{"program":"2026-12-08T06:00:49.823Z","anchor":"2026-12-07T12:00:02.80308Z","server":"2026-12-07T12:00:32.230033Z","state":"PLAYING"},"gate":"Catching up to the host…","hostGate":""}
+LIVE_SYNC {"host":{"program":1796709680280,"paused":false},"viewer":{"program":1796709688468,"paused":true},"canonical":{"program":"2026-12-08T06:00:49.823Z","anchor":"2026-12-07T12:00:02.80308Z","server":"2026-12-07T12:00:32.37337Z","state":"PLAYING"},"gate":"Catching up to the host…","hostGate":""}
+LIVE_SYNC {"host":{"program":1796709681280,"paused":false},"viewer":{"program":1796709689466,"paused":true},"canonical":{"program":"2026-12-08T06:00:49.823Z","anchor":"2026-12-07T12:00:02.80308Z","server":"2026-12-07T12:00:33.872984Z","state":"PLAYING"},"gate":"Catching up to the host…","hostGate":""}
+LIVE_SYNC {"host":{"program":1796709682280,"paused":false},"viewer":{"program":1796709690575,"paused":true},"canonical":{"program":"2026-12-08T06:00:49.823Z","anchor":"2026-12-07T12:00:02.80308Z","server":"2026-12-07T12:00:35.373669Z","state":"PLAYING"},"gate":"Catching up to the host…","hostGate":""}
+LIVE_SYNC {"host":{"program":1796709683381,"paused":false},"viewer":{"program":1796709691568,"paused":true},"canonical":{"program":"2026-12-08T06:00:49.823Z","anchor":"2026-12-07T12:00:02.80308Z","server":"2026-12-07T12:00:35.373669Z","state":"PLAYING"},"gate":"Catching up to the host…","hostGate":""}
+  x  1 [chromium] › tests\e2e\live-catchup.spec.ts:4:1 › a stale live guest reloads and follows the host without changing host playback (39.4s)
+
+
+  1) [chromium] › tests\e2e\live-catchup.spec.ts:4:1 › a stale live guest reloads and follows the host without changing host playback 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+    Call Log:
+    - Timeout 30000ms exceeded while waiting on the predicate
+
+      58 |    if(status!==last){console.log("LIVE_SYNC",status);last=status;}
+      59 |    return !host.paused && !viewer.paused && Number.isFinite(viewer.program) && Math.abs(host.program-viewer.program)<2000;
+    > 60 |   },{timeout:30000,intervals:[250,500,1000]}).toBe(true);
+         |                                               ^
+      61 |   expect(poisoned).toBe(true);
+      62 |   expect(forbidden).toEqual([]);
+      63 |   const after=await state();
+        at C:\Users\Adithya\OneDrive\Desktop\JioHotstar-2\tests\e2e\live-catchup.spec.ts:60:47
+
+    Error Context: test-results\live-catchup-a-stale-live--1b664-hout-changing-host-playback-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\live-catchup-a-stale-live--1b664-hout-changing-host-playback-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\live-catchup-a-stale-live--1b664-hout-changing-host-playback-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests\e2e\live-catchup.spec.ts:4:1 › a stale live guest reloads and follows the host without changing host playback 

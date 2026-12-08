@@ -16,10 +16,11 @@ Use PostgreSQL in the local app. UUID primary keys, `timestamptz` timestamps, an
 | `invitations` | `id`, `party_id`, `email_key`, `token_hash` unique, `claimed_account_id`, `expires_at`; unique party/email and party/claimed account where non-null |
 | `memberships` | `party_id`, `account_id`, `role`, `admitted_at`; PK pair; creator has host membership |
 | `device_leases` | `party_id`, `account_id`, `device_session_id`, `epoch`, `connection_generation`, `valid_until`; PK pair; one current playback connection generation |
-| `playback_states` | `party_id` PK, `content_id`, `content_revision`, `host_epoch`, `sequence`, `state`, `anchor_position_ms`, `anchor_program_time`, `anchored_at`, `rate`, `reason` |
+| `playback_states` | `party_id` PK, `content_id`, `content_revision`, `host_epoch`, `authority_version`, `last_host_media_sequence`, `host_readiness`, `host_requested_state`, `sequence`, `state`, `anchor_position_ms`, `anchor_program_time`, `anchored_at`, `rate`, `reason`; persist report digest for same-sequence conflict checks |
+| `playback_sessions` | `id`, `party_id`, `account_id`, `device_session_id`, `device_epoch`, `connection_generation`, `host_epoch`, `content_id`, `content_revision`, `billing_class` (`PREMIUM`/`SPONSORED`), `entitlement_version`, `started_at`, `ended_at`; immutable content/class/identity, server-recorded authorization/cutover bounds for late reports |
 | `quota_accounts` | `account_id` PK, `version`; serialization lock, not only a cached remaining counter |
-| `quota_reservations` | `id`, `account_id`, `party_id`, `device_session_id`, `device_epoch`, `connection_generation`, `content_revision`, `host_epoch`, `entitlement_version`, `request_id`, `reserved_ms`, `settled_ms`, `issued_at`, `not_before`, `valid_until`, `status`; unique account/request |
-| `usage_intervals` | `id`, `reservation_id`, `ordinal`, `account_id`, `start_at`, `end_at`, `charged_ms`, `certainty` (`CONFIRMED`/`UNCERTAIN`), `correction_version`, `received_at`; unique reservation/ordinal; end>start |
+| `quota_reservations` | `id`, `playback_session_id`, `content_id`, `content_revision`, `account_id`, `party_id`, `device_session_id`, `device_epoch`, `connection_generation`, `host_epoch`, `entitlement_version`, `request_id`, `reserved_ms`, `settled_ms`, `issued_at`, `not_before`, `valid_until`, `status`; unique account/request; content/session binding immutable |
+| `usage_intervals` | `id`, `playback_session_id`, nullable `reservation_id`, `ordinal`, `account_id`, `start_at`, `end_at`, `charged_ms`, `certainty` (`CONFIRMED`/`UNCERTAIN`), `correction_version`, `received_at`; universal validated viewing ledger, unique session/ordinal per interval (array item i uses request ordinal+i); Premium charged_ms=0, sponsored requires matching reservation; end>start |
 | `chat_messages` | `id`, `party_id`, `account_id`, `device_epoch`, `client_message_id`, `body`, `sent_at`, `expires_at`; unique party/account/client_message_id |
 | `outbox_events` | `event_id`, `kind`, `schema_version`, `aggregate_id`, `occurred_at`, `payload`, `delivered_at`, `attempts`, `expires_at` |
 | `analytics_events` | `event_id` unique, pseudonymous account/party, `kind`, `occurred_at`, `collected_at`, bounded properties, `expires_at` |
@@ -33,7 +34,10 @@ Use a static allowlisted `content_catalog` configuration for sample media: ID, k
 - Check party status enum, membership role, nonnegative sequences/epochs, `reserved_ms > 0`, `0 <= settled_ms <= reserved_ms`.
 - Check participant cap inside locked creation transaction; roster is frozen, so no competing insert path.
 - Index `parties(expires_at)`, `invitations(party_id,email_key)`, `usage_intervals(account_id,end_at)`, `quota_reservations(account_id,status,valid_until)`, `chat_messages(party_id,sent_at,id)`, `outbox_events(delivered_at,occurred_at)`, `analytics_events(expires_at)`.
-- Quota settlement uses reservation lock and per-reservation ordinal coverage; reject overlapping duplicate ranges, not just identical IDs.
+- Quota settlement and universal interval ingestion share `(playback_session_id, ordinal)` request-hash dedupe and recorded range coverage, including compatibility permit adapters; reject overlapping duplicate ranges, not just identical IDs. Both adapters in one race produce one ledger insertion/event/charge.
+- Composite foreign-key/constraint checks bind reservation to the immutable session/content/revision/account; Premium sessions cannot acquire sponsored reservations and Premium intervals must have charged_ms=0. Only SPONSORED intervals enter the account quota calculation.
+- Enforce `CREATE UNIQUE INDEX one_open_playback_segment ON playback_sessions(party_id, account_id) WHERE ended_at IS NULL`. Session-open locks the party/member/device authority and returns the existing matching segment even for different request keys. Close/open segments atomically at a server cutover; validate historical segment bounds do not overlap for one party/account. Different parties remain independent. Clip every report to its recorded segment bounds, so different session IDs cannot recount the same player's wall-clock interval.
+- Store immutable contentId and billing class before issuing any permit/reportable session. Closing a segment may set ended_at, but cannot rewrite title/class. Content switch, entitlement transition and device replacement clip old authorization at server cutover; late settlements resolve original attribution without reading the current playback_states title.
 - Do not cascade party deletion into creator guard release. Logical party tombstone remains until its restriction/usage references are safely expired.
 - Redis holds gateway routing/presence/rate counters with TTL; a Redis loss cannot remove database authority.
 
@@ -43,7 +47,7 @@ Hash-only tokens cannot be reconstructed for an asynchronous email worker. Gener
 
 ## Query/accounting shape
 
-For each account, usage is overlap of intervals with current window, plus outstanding safe reservations. Derive actual totals from interval/reservation rows inside the account lock. A cached counter is an optimization and must reconcile. Clip every interval to reservation bounds and dedupe before aggregation. Prune data only after it can no longer affect any active calculation or settlement.
+For each account, quota usage is overlap of **SPONSORED** intervals with current window, plus outstanding safe sponsored reservations. Premium intervals in the same universal viewing ledger contribute to analytics but never to this sum. Derive actual totals inside the account lock; a cached counter must reconcile. Clip sponsored intervals to reservation and original session authorization/cutover bounds, and Premium intervals to recorded session authority bounds. Prune data only after it can no longer affect a valid calculation or settlement.
 
 Production may bucket historical intervals for efficiency. Minute buckets imply a declared error bound; do not silently replace exact rolling semantics. Retain precise boundary buckets and consolidate only fully interior data with equivalent sums.
 
@@ -55,6 +59,7 @@ Production may bucket historical intervals for efficiency. Minute buckets imply 
 | Invitations/memberships | Active room lifetime; minimal tombstone/account usage references only as needed, <=30d | Erase emails/tokens after use window, do not retain in logs |
 | Creator guard/used tombstone | Until cooldown and recovery/idempotency need ends; <=30d | Preserve used cooldown through party end |
 | Usage intervals | Until interval falls outside rolling 30d and safe reconciliation complete | Exact rolling calculation cannot rely on already erased data |
+| Playback sessions / immutable content mapping | <=30d identifiable feature retention, sufficient for still-valid interval attribution | Do not erase original title mapping while a report is accepted; reject reports beyond retention rather than resurrecting linkage |
 | Reservations | Short active lifetime, settled records <=30d | Terminal summaries/pseudonyms not perpetual user history |
 | Identifiable analytics/outbox/log correlations | <=30d after collection; avoid late-event resurrection | Reject/anonymize already expired linkage, alert backlog |
 | Verification challenge | 10m valid; delete expired/consumed within 24h | Rate-limit counters separate short-lived HMAC key |

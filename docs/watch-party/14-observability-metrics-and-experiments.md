@@ -30,11 +30,13 @@ Pseudonymous account/party keys have a controlled retention-bound mapping. Prope
 | `invite.opened` | Browser / best effort | source=link, anonymousVisitKey; not proof of verified identity |
 | `auth.started` / `auth.verified` | Identity / durable verified | signup flag, latencyMs; no email |
 | `guest.admitted` | Party transaction / durable | returning, deviceType; one logical admission versus rejoin distinguished |
-| `playback.started` | Validated player / durable sampled session summary | kind, startupMs, sponsored; dedupe session start |
-| `playback.interval` | Quota settlement / durable | durationMs, confirmed/uncertain, reservation reference; no duplicate watch hours |
+| `playback.started` | Server-bound measurement session / durable | kind, startupMs, billingClass, immutable contentId/revision; every viewer, including Premium host; dedupe session start |
+| `playback.interval` | Common validated playback measurement / durable | intervalId, playbackSessionId, ordinal, durationMs, billingClass, immutable contentId/revision, certainty, correctionVersion; all viewers; sponsored quota debit is a separate effect, not the event producer |
+| `playback.interval.corrected` | Common measurement correction / durable | original intervalId + higher correctionVersion; consumers replace/delta prior contribution, never count a second viewing period |
 | `playback.buffered` | Player / sampled | durationMs, startup versus rebuffer |
 | `playback.drift` | Player / sampled | driftMs, ready flag, action; aggregate histograms |
 | `host.unavailable` / `host.transferred` | Authority / durable | reason, epoch, pausedMs; count actual transition |
+| `host.media.changed` | Authority / durable state transitions only | readiness, requestedState, mediaSequence, hostEpoch; no event per unchanged renewal required |
 | `device.transferred` | Device transaction / durable | role, old/new epoch; no hardware fingerprint |
 | `quota.reserved` / `quota.settled` | Account transaction / durable | awardedMs, settledMs, releasedMs, uncertainMs |
 | `quota.exhausted` | Account transition / durable | activeSessionCount; avoid repeat every renewal |
@@ -45,7 +47,15 @@ Pseudonymous account/party keys have a controlled retention-bound mapping. Prope
 | `premium.purchase.succeeded` | Purchase adapter / durable | simulated, entitlementVersion; unique purchase ID |
 | `retention.completed` / `retention.failed` | Worker / durable operational | table, count, oldestEligibleAgeMs; no identities |
 
-## Business metrics and denominators
+## Universal measurement and content attribution
+
+Premium hosts, Premium guests and sponsored guests all emit server-validated intervals through one measurement service. It validates recorded membership/device/playing-authority/time bounds and writes one interval/outbox effect per `(playbackSessionId, ordinal)` interval (array items use consecutive ordinals). Only sponsored intervals additionally settle quota; Premium intervals have chargedMs=0 while retaining full confirmed viewing duration. Do not sample away these canonical durations or derive Premium watch time from sponsored settlements.
+
+Each measurement session and sponsored reservation records immutable contentId/revision and billing class. On content change or Premium upgrade, close the previous segment at server cutover and open a new one. Delayed/corrected reports retain the original segment title/class and valid pre-cutover duration. No consumer looks up the party's current title for historical attribution. Duplicate permit-adapter/common-route reports produce one event; higher correctionVersion replaces an interval's previous aggregate contribution.
+
+Group-viewing metrics compute overlap of distinct playing **accounts** within each party/title from all confirmed intervals, not merely from quota rows or admissions. Watch-hours sums add separate room sessions; unique viewers dedupe account/title. A 60s Premium host + 60s sponsored guest produces 120 viewer-seconds and 60s two-person overlap. Two Premium viewers produce the same viewing metrics with zero sponsored debit.
+
+## Metric definitions
 
 - Invitation open rate: distinct instrumented token opens / delivered invitations. Mail/security prefetch can inflate it; report limitation.
 - Verified admission rate: distinct admitted invited accounts / delivered invitation identities. Show signup and existing-account cohorts separately.
@@ -90,4 +100,4 @@ Metric labels: bounded route template, status class, error code, region, cell, c
 
 ## Verification
 
-TC-OBS-001 proves outbox replay and dedupe under outage. TC-CONV-001 proves synthetic attribution. TC-RET-001 proves expired linkage erasure. Compare dashboard watch hours with known seeded intervals; do not derive usage independently from unvalidated browser events.
+TC-OBS-001 proves outbox replay/dedupe. TC-OBS-002/003 prove mixed/all-Premium confirmed duration and actual group overlap with zero Premium quota. TC-OBS-004 proves delayed A settlement after switch to B remains A. TC-OBS-005 proves upgrade cutover keeps title/class history without duplicated duration. TC-Q-010 proves both reporting adapters share dedupe. TC-CONV-001 proves synthetic purchase attribution; TC-RET-001 proves erasure. Compare dashboard hours with the common validated ledger, not unvalidated browser analytics events.

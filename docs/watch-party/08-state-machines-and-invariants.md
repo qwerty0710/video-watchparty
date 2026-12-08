@@ -34,11 +34,23 @@ Host additionally holds party host epoch. Transfer increments both relevant fenc
 
 Authority renewal every ~1.5s, lease max 5s. Do not extend authority beyond party expiry or verified entitlement validity. A host lease that lapses causes server to materialize a paused snapshot at its cutoff. This prevents the timeline from advancing invisibly while no host exists.
 
+Each successful host renewal increments durable `authorityVersion` and broadcasts `party.authority` with current state, anchor and renewed deadline to every current guest, including Premium accounts. Version is independent of playback command sequence. Guests accept same-sequence/higher-version updates and never renew authority from a transport ping or private host acknowledgement. Transfer/expiry/readiness transitions also increment authorityVersion; old-version delivery cannot restore old deadlines or PLAYING state.
+
+Host renewals must carry the latest monotone HostMediaReport (readiness, requested playback intent, content revision and position). Under the same party transaction, non-READY or PAUSED-intent reports materialize canonical PAUSED before renewal is granted. Identical reports repeat safely; stale or conflicting reports cannot renew playing authority. Losing the separate PAUSE does not defeat this because the next renewal repeats the stalled state. READY recovery alone does not resume; explicit PLAY must reference the latest READY/PLAYING-intent mediaSequence. If no renewals arrive, pause at the previous deadline. Guests observe these transitions through full authority snapshots, not deadline-only keepalives.
+
 ## Playback
 
 `NO_CONTENT → LOADING → PAUSED ↔ PLAYING`, with `WAITING_FOR_HOST`, `BUFFERING`, `QUOTA_EXHAUSTED`, `EXPIRED`, and `ERROR` as explicit client display states. Server snapshot remains paused/playing with reason; local buffering never grants independent timeline control. Content switch increments revision, resets timeline, and requires readiness. Old-revision commands/reports are rejected or settled only against their original permits.
 
-## Quota reservation lifecycle
+## Universal measurement-session lifecycle
+
+Every host and guest has an immutable content/billing segment in `playback_sessions`, whether Premium or sponsored. `OPEN → CLOSED` at content change, billing-class change, device transfer, departure, host/room cutoff as applicable; late reports remain valid only for original authorized intervals before closure. Pauses/buffering do not add intervals; a still-current segment may resume without changing content identity. Closing at a cutover prevents overlap between successive same-party device/content/billing segments. Distinct rooms still add independent duration.
+
+All intervals pass one validated ingestion/deduplication path. `(playback_session_id, ordinal)` identifies each interval regardless of HTTP adapter; a request's ordinal is the first in its array and intervals[i] uses ordinal+i, never resetting per permit. Premium intervals contribute watch time with zero sponsored debit. Sponsored intervals require a reservation bound to that same immutable session/title and debit quota once. No later content or entitlement mutation rewrites an earlier session's class/title.
+
+One open segment per `(partyId,accountId)` is enforced by partial unique index and serialized read-or-create under party/member/device authority. Concurrent different-key opens return the same matching segment. Close/open happens atomically at server cutover; historical segments for one party/account never overlap. Different parties can still overlap and add usage. Interval dedupe is not relied on to compensate for duplicate session identities.
+
+## Reservation lifecycle
 
 `ISSUED → PARTIALLY_SETTLED → SETTLED`; lost clients reach `EXPIRED_UNCERTAIN → RECONCILED`. Request retries return same reservation. At most one open chained permit per session plus its next renewal, with explicit non-overlap of authorized time. Reservations for concurrent sessions encumber different portions of account budget.
 
@@ -66,10 +78,15 @@ Challenge: `ISSUED → VERIFIED` once, or `EXPIRED/LOCKED`; attempt count monoto
 | INV-08 | Accepted timeline command epoch/revision current, sequence strictly increases |
 | INV-09 | Quota reservations cannot spend the same remaining allowance twice |
 | INV-10 | One reservation interval contributes usage at most once |
-| INV-11 | Confirmed usage duration <= reserved duration and server-valid playback interval |
+| INV-11 | Confirmed SPONSORED duration <= reserved duration; all viewer intervals stay within recorded server-valid playing/authorization bounds |
 | INV-12 | Chat events and state cannot cross party boundaries |
 | INV-13 | Physical cleanup lag never prolongs access |
 | INV-14 | Old cleanup never releases a newer creator reservation |
+| INV-15 | Higher authorityVersion refreshes deadlines even when playback sequence is unchanged; older versions never regress state |
+| INV-16 | A stalled/paused host cannot extend a PLAYING snapshot merely by renewing transport authority |
+| INV-17 | All viewer classes generate validated intervals; only SPONSORED intervals consume account allowance |
+| INV-18 | Interval/reservation content identity is immutable across late reports, content switches and entitlement changes |
+| INV-19 | One open measurement segment per party/account; historical same-party/account segment time bounds do not overlap |
 
 ## Transaction/lock order
 

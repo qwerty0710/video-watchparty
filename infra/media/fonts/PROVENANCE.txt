@@ -1,0 +1,5 @@
+IBM Plex Mono Regular
+Source: https://raw.githubusercontent.com/google/fonts/633f3200539c52ee0aba2dfd7f46921417a81877/ofl/ibmplexmono/IBMPlexMono-Regular.ttf
+Revision: 633f3200539c52ee0aba2dfd7f46921417a81877
+SHA256: 6a3412f058c7d8dfd9170c41e85ade48e5156ecb89356110ca57a0a27734af46
+License: SIL Open Font License 1.1; see OFL.txt. Included solely for synthetic media timer rendering.
