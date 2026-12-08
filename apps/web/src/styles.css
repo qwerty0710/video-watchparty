@@ -1613,3 +1613,12 @@ textarea {
 .scenario-card .btn { margin-top: auto; }
 .scenario-expected { color: var(--muted, #a3aec2); }
 @media (max-width: 800px) { .analytics-charts { grid-template-columns: 1fr; } }
+
+.fault-guide { margin: 16px 0; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.fault-guide p { margin: 0 0 12px; }
+.fault-guide dl { margin: 0; }
+.fault-guide dt { font-weight: 600; margin-top: 12px; }
+.fault-guide dd { margin: 4px 0 0; color: var(--muted, #a3aec2); }
+
+.operator-controls > .fault-panel { grid-column: span 2; }
+@media (max-width: 760px) { .operator-controls > .fault-panel { grid-column: auto; } }

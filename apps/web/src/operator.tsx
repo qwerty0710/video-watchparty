@@ -1,3 +1,4 @@
+import { FaultInjection } from "./fault-injection";
 import { PremiumAccess } from "./premium-access";
 import { ProductAnalytics } from "./product-analytics";
 import { ServiceScenarios } from "./service-scenarios";
@@ -38,20 +39,6 @@ const scenarios = [
   "lost-buffer-pause",
   "premium-metrics",
   "title-switch-late",
-];
-const faults = [
-  "host.transport.drop",
-  "host.pause.drop",
-  "authority.delivery.reorder",
-  "measurement.delivery.delay",
-  "playback.delivery.delay",
-  "playback.delivery.reorder",
-  "quota.renewal.fail",
-  "quota.ack.drop",
-  "outbox.pause",
-  "retention.pause",
-  "media.unavailable",
-  "live.discontinuity",
 ];
 type State = Record<string, unknown>;
 function safe(value: unknown): unknown {
@@ -104,8 +91,6 @@ export function Operator() {
   const [key, setKey] = useState("");
   const [draft, setDraft] = useState("");
   const [scenario, setScenario] = useState("welcome");
-  const [fault, setFault] = useState(faults[0]);
-  const [partyId, setPartyId] = useState("");
   const [milliseconds, setMilliseconds] = useState("10000");
   const [error, setError] = useState("");
   const [result, setResult] = useState("");
@@ -285,52 +270,7 @@ export function Operator() {
             Advance & pause
           </Button>
         </section>
-        <section className="panel">
-          <h3>Fault injection</h3>
-          <select
-            aria-label="Fault"
-            value={fault}
-            onChange={(e) => setFault(e.target.value)}
-          >
-            {faults.map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
-          <Field
-            label="Party ID (optional)"
-            value={partyId}
-            onChange={(e) => setPartyId(e.target.value)}
-          />
-          <div className="button-row">
-            <Button
-              disabled={busy}
-              variant="danger"
-              onClick={() =>
-                void mutate("/faults", {
-                  name: fault,
-                  enabled: true,
-                  partyId: partyId || undefined,
-                  latencyMs: 500,
-                })
-              }
-            >
-              Enable
-            </Button>
-            <Button
-              disabled={busy}
-              variant="secondary"
-              onClick={() =>
-                void mutate("/faults", {
-                  name: fault,
-                  enabled: false,
-                  partyId: partyId || undefined,
-                })
-              }
-            >
-              Disable
-            </Button>
-          </div>
-        </section>
+        <FaultInjection busy={busy} onApply={input => void mutate("/faults", input)} />
         <PremiumAccess
           operatorKey={key}
           signedInEmail={auth.account?.email}
